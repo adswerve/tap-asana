@@ -32,7 +32,7 @@ class Asana(object):
   def refresh_access_token(self):
     # if self._client.session.authorized:
     #   return
-    LOGGER.info("ATTENTION: refresh_access_token function in asana.py used")
+    LOGGER.info("ATTENTION: refresh_access_token function in asana_connector.py used")
     return self._client.session.refresh_token(self._client.session.token_url, client_id=self.client_id, client_secret=self.client_secret, refresh_token=self.refresh_token)
 
   @property

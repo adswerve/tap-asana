@@ -7,7 +7,7 @@ import simplejson
 import singer
 import time
 from singer.messages import StateMessage
-from tap_asana.asana import Asana
+from tap_asana.asana_connector import Asana
 from asana.error import AsanaError, NoAuthorizationError, RetryableAsanaError, InvalidTokenError, RateLimitEnforcedError, ServerError, PremiumOnlyError
 from oauthlib.oauth2 import TokenExpiredError
 from singer import utils

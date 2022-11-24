@@ -10,7 +10,7 @@ import singer
 from singer import utils
 from singer import metadata
 from singer import Transformer
-from tap_asana.asana import Asana
+from tap_asana.asana_connector import Asana
 from tap_asana.context import Context
 import tap_asana.streams # Load stream objects into Context
 
