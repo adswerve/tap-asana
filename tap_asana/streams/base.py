@@ -8,7 +8,7 @@ import singer
 import time
 from singer.messages import StateMessage
 from tap_asana.asana import Asana
-from asana.error import AsanaError, NoAuthorizationError, RetryableAsanaError, InvalidTokenError, RateLimitEnforcedError
+from asana.error import AsanaError, NoAuthorizationError, RetryableAsanaError, InvalidTokenError, RateLimitEnforcedError, ServerError, PremiumOnlyError
 from oauthlib.oauth2 import TokenExpiredError
 from singer import utils
 from tap_asana.context import Context
@@ -44,6 +44,18 @@ def retry_handler(details):
     LOGGER.info("Received 500 or retryable error -- Retry %s/%s",
                 details['tries'], MAX_RETRIES)
 
+def server_error_log(details):
+    LOGGER.info("Server error 500")
+    LOGGER.info(details)
+
+def premium_only_error_log(details):
+    LOGGER.info("Premium only error")
+    LOGGER.info(details)
+def no_authorization_error_log(details):
+    LOGGER.info("No authorization error")
+    LOGGER.info(details)
+
+
 
 #pylint: disable=unused-argument
 def retry_after_wait_gen(**kwargs):
@@ -77,6 +89,19 @@ def asana_error_handling(fnc):
                           on_backoff=leaky_bucket_handler,
                           # No jitter as we want a constant value
                           jitter=None)
+    @backoff.on_exception(backoff.expo,
+                          ServerError,
+                          giveup=is_not_status_code_fn([500]),
+                          on_backoff=server_error_log)
+    @backoff.on_exception(retry_after_wait_gen,
+                          PremiumOnlyError,
+                          giveup=is_not_status_code_fn([402]),
+                          on_backoff=premium_only_error_log)
+    @backoff.on_exception(retry_after_wait_gen,
+                          NoAuthorizationError,
+                          giveup=is_not_status_code_fn([401]),
+                          on_backoff=no_authorization_error_log)
+
     @functools.wraps(fnc)
     def wrapper(*args, **kwargs):
         return fnc(*args, **kwargs)
