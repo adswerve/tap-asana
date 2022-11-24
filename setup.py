@@ -10,7 +10,7 @@ setup(
     classifiers=["Programming Language :: Python :: 3 :: Only"],
     py_modules=["tap_asana"],
     install_requires=[
-        "asana==0.10.2",
+        "asana==2.0.0",
         'singer-python==5.9.0'
     ],
     extras_require={
