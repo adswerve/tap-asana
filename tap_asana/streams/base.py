@@ -146,10 +146,22 @@ class Stream():
 
     @asana_error_handling
     def call_api(self, resource, **query_params):
+        api_call_start_time = time.time()
+
         fn = getattr(Context.asana.client, resource)
         if query_params:
-            return fn.find_all(**query_params)
-        return fn.find_all()
+            result = fn.find_all(**query_params)
+        else:
+            result = fn.find_all()
+
+        api_call_end_time = time.time()
+        api_call_duration_seconds = api_call_end_time - api_call_start_time
+        api_call_duration_minutes = api_call_duration_seconds / 60
+
+        LOGGER.info(f"API call duration in seconds: {str(api_call_duration_seconds)}")
+        LOGGER.info(f"API call duration in minutes: {str(api_call_duration_minutes)}")
+
+        return result
 
 
     def sync(self):
