@@ -171,7 +171,9 @@ class Stream():
 
     @asana_error_handling
     def call_api(self, resource, **query_params):
+        LOGGER.info("call_api function in base.py started")
         api_call_start_time = time.time()
+        LOGGER.info(f"api_call_start_time: {api_call_start_time}")
 
         fn = getattr(Context.asana.client, resource)
         if query_params:
@@ -180,11 +182,11 @@ class Stream():
             result = fn.find_all()
 
         api_call_end_time = time.time()
+        LOGGER.info(f"api_call_end_time: {api_call_end_time}")
         api_call_duration_seconds = api_call_end_time - api_call_start_time
         api_call_duration_minutes = api_call_duration_seconds / 60
 
-        LOGGER.info(f"API call duration in seconds: {str(api_call_duration_seconds)}")
-        LOGGER.info(f"API call duration in minutes: {str(api_call_duration_minutes)}")
+        LOGGER.info(f"duration of call_api function in base.py in seconds: {str(api_call_duration_seconds)}\n")
 
         return result
 
