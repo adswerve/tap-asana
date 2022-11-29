@@ -65,7 +65,9 @@ class Stories(Stream):
     task_history = {}
 
     def get_objects(self):
+        function_start_time = time.time()
         LOGGER = singer.get_logger()
+        LOGGER.info(f"get_objects function in stories.py started")
         LOGGER.info("ATTENTION: Starting Stories Sync")
 
         bookmark = self.get_bookmark()
@@ -135,8 +137,17 @@ class Stories(Stream):
                         Context.asana.refresh_access_token()
 
         self.update_bookmark(session_bookmark)
+        function_end_time = time.time()
+        duration_seconds = function_end_time - function_start_time
+        duration_minutes = duration_seconds / 60
+        LOGGER.info(f"duration of get_objects function in stories.py in seconds: {str(duration_seconds)}")
+        LOGGER.info(f"duration of get_objects function in stories.py in minutes: {str(duration_minutes)}\n")
 
     def get_all_tasks(self, task_dict, all_subtasks_ids):
+        function_start_time = time.time()
+        LOGGER = singer.get_logger()
+        LOGGER.info(f"get_all_tasks function in stories.py started")
+        LOGGER.info(f"function_start_time: {function_start_time}")
         t_opt_fields = ",".join(self.task_fields)
         self.timer_check()
         for gid in task_dict.keys():
@@ -151,6 +162,13 @@ class Stories(Stream):
             # If there are any subtasks for this given task, call the function recursively and check for nested subtasks
             if len(temp_subtasks) > 0:
                 self.get_all_tasks(temp_subtasks, all_subtasks_ids)
+
+        function_end_time = time.time()
+        LOGGER.info(f"function_end_time: {function_end_time}")
+        duration_seconds = function_end_time - function_start_time
+        duration_minutes = duration_seconds / 60
+        LOGGER.info(f"duration of get_all_tasks function in stories.py in seconds: {str(duration_seconds)}")
+        LOGGER.info(f"duration of get_all_tasks function in stories.py in minutes: {str(duration_minutes)}\n")
 
     def timer_check(self):
         LOGGER = singer.get_logger()
