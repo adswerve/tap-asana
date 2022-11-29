@@ -13,6 +13,7 @@ from singer import Transformer
 from tap_asana.asana_connector import Asana
 from tap_asana.context import Context
 import tap_asana.streams # Load stream objects into Context
+import cProfile
 
 REQUIRED_CONFIG_KEYS = [
     "start_date",
@@ -189,6 +190,11 @@ def main():
             Context.catalog = discover()
         sync()
 
+with cProfile.Profile() as pr:
 
-if __name__ == "__main__":
-    main()
+    if __name__ == "__main__":
+        main()
+
+LOGGER.info("---PROFILER STATS START---")
+pr.print_stats()
+LOGGER.info("---PROFILER STATS END---")
