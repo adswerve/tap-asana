@@ -163,6 +163,7 @@ def sync():
 
 @utils.handle_top_exception(LOGGER)
 def main():
+
     pr = cProfile.Profile()
     pr.enable()
 
@@ -195,10 +196,16 @@ def main():
             Context.catalog = discover()
         sync()
 
+    # https://stackoverflow.com/questions/60908603/how-to-trace-a-function-call-in-python
+    # https://docs.python.org/3/library/profile.html#introduction-to-the-profilers
+    # https://stackoverflow.com/questions/51536411/saving-cprofile-results-to-readable-external-file
+
+    # if we just print the stats, then the target will fail as it will try to parse the stats, thinking it's data
+    # we will save stats to file first and log the contents of the file instead
     pr.disable()
     s = io.StringIO()
     ps = pstats.Stats(pr, stream=s).sort_stats('tottime')
-    ps.print_stats() # this causes target to fail, because the target thinks it's data
+    ps.print_stats()
 
     with open('temp.txt', 'w+') as f:
         f.write(s.getvalue())
@@ -207,6 +214,7 @@ def main():
     LOGGER.info("---PROFILER STATS START---")
     LOGGER.info(f.read())
     LOGGER.info("---PROFILER STATS END---")
+    os.remove("temp.txt")
 
 if __name__ == "__main__":
     main()
