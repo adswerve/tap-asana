@@ -14,6 +14,8 @@ from tap_asana.asana_connector import Asana
 from tap_asana.context import Context
 import tap_asana.streams # Load stream objects into Context
 import cProfile
+import pstats
+import io
 
 REQUIRED_CONFIG_KEYS = [
     "start_date",
@@ -161,39 +163,49 @@ def sync():
 
 @utils.handle_top_exception(LOGGER)
 def main():
-    with cProfile.Profile() as pr:
+    pr = cProfile.Profile()
+    pr.enable()
 
-        # Parse command line arguments
-        args = utils.parse_args(REQUIRED_CONFIG_KEYS)
+    # Parse command line arguments
+    args = utils.parse_args(REQUIRED_CONFIG_KEYS)
 
-        # Set context.
-        creds = {
-            "start_date": args.config['start_date'],
-            "client_id": args.config['client_id'],
-            "client_secret": args.config['client_secret'],
-            "redirect_uri": args.config['redirect_uri'],
-            "refresh_token": args.config['refresh_token']
-        }
+    # Set context.
+    creds = {
+        "start_date": args.config['start_date'],
+        "client_id": args.config['client_id'],
+        "client_secret": args.config['client_secret'],
+        "redirect_uri": args.config['redirect_uri'],
+        "refresh_token": args.config['refresh_token']
+    }
 
-        Context.config = creds
-        Context.state = args.state
-        Context.asana = Asana(**creds)
+    Context.config = creds
+    Context.state = args.state
+    Context.asana = Asana(**creds)
 
-        # If discover flag was passed, run discovery mode and dump output to stdout
-        if args.discover:
-            catalog = discover()
-            print(json.dumps(catalog, indent=2))
-        # Otherwise run in sync mode
+    # If discover flag was passed, run discovery mode and dump output to stdout
+    if args.discover:
+        catalog = discover()
+        print(json.dumps(catalog, indent=2))
+    # Otherwise run in sync mode
+    else:
+        Context.tap_start = utils.now()
+        if args.catalog:
+            Context.catalog = args.catalog.to_dict()
         else:
-            Context.tap_start = utils.now()
-            if args.catalog:
-                Context.catalog = args.catalog.to_dict()
-            else:
-                Context.catalog = discover()
-            sync()
+            Context.catalog = discover()
+        sync()
+
+    pr.disable()
+    s = io.StringIO()
+    ps = pstats.Stats(pr, stream=s).sort_stats('tottime')
+    ps.print_stats() # this causes target to fail, because the target thinks it's data
+
+    with open('temp.txt', 'w+') as f:
+        f.write(s.getvalue())
+    f = open("temp.txt", "r")
 
     LOGGER.info("---PROFILER STATS START---")
-    pr.print_stats() # this causes target to fail, because the target thinks it's data
+    LOGGER.info(f.read())
     LOGGER.info("---PROFILER STATS END---")
 
 if __name__ == "__main__":
