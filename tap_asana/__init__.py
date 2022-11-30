@@ -161,40 +161,40 @@ def sync():
 
 @utils.handle_top_exception(LOGGER)
 def main():
-    # Parse command line arguments
-    args = utils.parse_args(REQUIRED_CONFIG_KEYS)
+    with cProfile.Profile() as pr:
 
-    # Set context.
-    creds = {
-        "start_date": args.config['start_date'],
-        "client_id": args.config['client_id'],
-        "client_secret": args.config['client_secret'],
-        "redirect_uri": args.config['redirect_uri'],
-        "refresh_token": args.config['refresh_token']
-    }
+        # Parse command line arguments
+        args = utils.parse_args(REQUIRED_CONFIG_KEYS)
 
-    Context.config = creds
-    Context.state = args.state
-    Context.asana = Asana(**creds)
+        # Set context.
+        creds = {
+            "start_date": args.config['start_date'],
+            "client_id": args.config['client_id'],
+            "client_secret": args.config['client_secret'],
+            "redirect_uri": args.config['redirect_uri'],
+            "refresh_token": args.config['refresh_token']
+        }
 
-    # If discover flag was passed, run discovery mode and dump output to stdout
-    if args.discover:
-        catalog = discover()
-        print(json.dumps(catalog, indent=2))
-    # Otherwise run in sync mode
-    else:
-        Context.tap_start = utils.now()
-        if args.catalog:
-            Context.catalog = args.catalog.to_dict()
+        Context.config = creds
+        Context.state = args.state
+        Context.asana = Asana(**creds)
+
+        # If discover flag was passed, run discovery mode and dump output to stdout
+        if args.discover:
+            catalog = discover()
+            print(json.dumps(catalog, indent=2))
+        # Otherwise run in sync mode
         else:
-            Context.catalog = discover()
-        sync()
+            Context.tap_start = utils.now()
+            if args.catalog:
+                Context.catalog = args.catalog.to_dict()
+            else:
+                Context.catalog = discover()
+            sync()
 
-with cProfile.Profile() as pr:
+    LOGGER.info("---PROFILER STATS START---")
+    pr.print_stats() # this causes target to fail, because the target thinks it's data
+    LOGGER.info("---PROFILER STATS END---")
 
-    if __name__ == "__main__":
-        main()
-
-LOGGER.info("---PROFILER STATS START---")
-pr.print_stats()
-LOGGER.info("---PROFILER STATS END---")
+if __name__ == "__main__":
+    main()
