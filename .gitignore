@@ -145,7 +145,7 @@ config*.json
 state*.json
 */schemas/fixtures.json
 singer-check-tap-data
-.vscode
+.vscode/
 
 # ds store.
 .DS_Store
